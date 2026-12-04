@@ -8,7 +8,6 @@ if (!dbUrl) {
   throw new Error("BETTER_AUTH_DB_URL is not defined");
 }
 
-// const client = new MongoClient("mongodb://localhost:27017");
 const client = new MongoClient(dbUrl.trim());
 const db = client.db('AlokitoappDB');
 

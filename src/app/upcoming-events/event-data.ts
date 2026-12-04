@@ -8,7 +8,7 @@ import {
 } from "./event-utils"
 
 const EVENTS_API_URL =
-  process.env.UPCOMING_EVENTS_API_URL ?? "http://localhost:5000/upcoming-events"
+  `${process.env.SERVER_API_URL ?? "http://localhost:5000"}/upcoming-events`
 
 const EVENTS_API_ORIGIN = (() => {
   try {

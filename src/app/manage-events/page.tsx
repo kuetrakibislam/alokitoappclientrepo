@@ -42,9 +42,7 @@ async function ManageEventsData() {
 
   const events = await fetchUpcomingEvents()
   const eventsApiUrl =
-    process.env.UPCOMING_EVENTS_API_URL ??
-    "http://localhost:5000/upcoming-events"
-
+    `${process.env.SERVER_API_URL ?? "http://localhost:5000"}/upcoming-events`
   return (
     <ManageEventsClient initialEvents={events} eventsApiUrl={eventsApiUrl} />
   )

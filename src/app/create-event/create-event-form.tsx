@@ -137,7 +137,7 @@ export function CreateEventForm() {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const res = await fetch("http://localhost:5000/create-event", {
+    const res = await fetch(process.env.SERVER_API_URL + "/create-event", {
       method : "POST",    //post method  সেটা বলা লাগবে
       headers: {
         "Content-Type": "application/json",  // হেডার এর মধ্যে বলতে হবে JSon type এর ডাটা পাঠানো হবে
