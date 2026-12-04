@@ -37,11 +37,11 @@ import {
 import { cn } from "@/lib/utils"
 
 import {
-  getEventThumbnailStyle,
   getEventTypeMeta,
   normalizeEventType,
   type UpcomingEvent,
 } from "../upcoming-events/event-utils"
+import { EventThumbnail } from "../upcoming-events/event-thumbnail"
 import { EditEventDialog, type EventUpdateValues } from "./edit-event-dialog"
 
 const updateButtonClassName =
@@ -82,26 +82,6 @@ function buildUpdatedEvent(
       ? "Date TBA"
       : format(date, "d MMM yyyy"),
   }
-}
-
-function EventThumbnail({
-  event,
-  className,
-}: {
-  event: UpcomingEvent
-  className?: string
-}) {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(
-        "relative h-11 w-16 shrink-0 overflow-hidden rounded-lg bg-[#D9D3E6] dark:bg-[#2A2038]",
-        event.gradient,
-        className
-      )}
-      style={getEventThumbnailStyle(event.thumbnail)}
-    />
-  )
 }
 
 export function ManageEventsClient({
@@ -229,7 +209,12 @@ export function ManageEventsClient({
                   >
                     <TableCell className="py-5 pl-6">
                       <div className="flex min-w-0 items-center gap-4">
-                        <EventThumbnail event={event} />
+                        <EventThumbnail
+                          src={event.thumbnail}
+                          alt=""
+                          gradient={event.gradient}
+                          className="h-11 w-16 shrink-0 rounded-lg"
+                        />
                         <span className="truncate text-base font-semibold text-[#1F1B2D] dark:text-white">
                           {event.title}
                         </span>
@@ -275,7 +260,12 @@ export function ManageEventsClient({
                 className="gap-0 rounded-xl bg-white p-4 ring-[#E4E0EC] shadow-[0_1px_2px_rgba(27,15,53,0.05)] dark:bg-[#1B1526] dark:ring-[#3B2F4D]"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <EventThumbnail event={event} className="h-12 w-[70px]" />
+                  <EventThumbnail
+                    src={event.thumbnail}
+                    alt=""
+                    gradient={event.gradient}
+                    className="h-12 w-[70px] shrink-0 rounded-lg"
+                  />
                   <div className="min-w-0">
                     <h2 className="truncate text-base font-semibold text-[#1F1B2D] dark:text-white">
                       {event.title}

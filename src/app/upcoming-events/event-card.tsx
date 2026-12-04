@@ -8,7 +8,8 @@ import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
-import { getEventThumbnailStyle, type UpcomingEvent } from "./event-utils"
+import { EventThumbnail } from "./event-thumbnail"
+import type { UpcomingEvent } from "./event-utils"
 
 const viewButtonClassName =
   "mt-3 h-8 w-fit rounded-lg border-[#4B2F87] bg-[#4B2F87] px-4 text-sm font-medium text-white hover:bg-[#3B1F6B] focus-visible:border-[#6D4BB8] focus-visible:ring-[#6D4BB8]/30 dark:border-[#A98BEA] dark:bg-[#A98BEA] dark:text-[#1B1526] dark:hover:bg-[#C9B6F5]"
@@ -16,17 +17,16 @@ const viewButtonClassName =
 export function EventCard({ event }: { event: UpcomingEvent }) {
   return (
     <Card className="h-full gap-0 rounded-xl bg-white p-2.5 ring-[#E4E0EC] shadow-[0_1px_2px_rgba(27,15,53,0.05)] transition-shadow duration-200 hover:shadow-[0_10px_28px_rgba(27,15,53,0.12)] dark:bg-[#1B1526] dark:ring-[#3B2F4D]">
-      <div
-        className={cn(
-          "relative aspect-[357/128] w-full overflow-hidden rounded-lg bg-[#D9D3E6] dark:bg-[#2A2038]",
-          event.gradient
-        )}
-        style={getEventThumbnailStyle(event.thumbnail)}
+      <EventThumbnail
+        src={event.thumbnail}
+        alt=""
+        gradient={event.gradient}
+        className="aspect-[357/128] w-full rounded-lg"
       >
         <span className="absolute bottom-3 left-3 text-xs font-medium text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
           {event.typeLabel}
         </span>
-      </div>
+      </EventThumbnail>
 
       <div className="flex flex-1 flex-col px-1 pt-3">
         <h2 className="line-clamp-1 text-[18px] font-bold leading-snug tracking-tight text-[#1F1B2D] dark:text-white">

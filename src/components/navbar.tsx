@@ -15,25 +15,29 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
+import { authClient, useSession } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
-
-type NavbarUser = {
-  firstName: string
-  lastName: string
-}
-
-// Placeholder user until the real auth provider is wired up.
-const DEMO_USER: NavbarUser = {
-  firstName: "Rahim",
-  lastName: "Ahmed",
-}
 
 const navLinkClassName =
   "rounded-md text-[15px] font-medium text-[#24243A] transition-colors hover:text-[#3B1F6B] dark:text-[#D8D2E6] dark:hover:text-white"
 
-function getInitials({ firstName, lastName }: NavbarUser) {
-  const first = Array.from(firstName.trim())[0] ?? ""
-  const last = Array.from(lastName.trim())[0] ?? ""
+const authButtonClassName =
+  "h-10 rounded-lg px-4 text-sm font-semibold sm:h-11 sm:px-6"
+
+const primaryAuthButtonClassName = cn(
+  authButtonClassName,
+  "border-[#4B2F87] bg-[#4B2F87] text-white hover:bg-[#3B1F6B] dark:border-[#A98BEA] dark:bg-[#A98BEA] dark:text-[#1B1526] dark:hover:bg-[#C9B6F5]"
+)
+
+const outlineAuthButtonClassName = cn(
+  authButtonClassName,
+  "border-[#4B2F87] bg-white text-[#4B2F87] hover:bg-[#4B2F87]/5 hover:text-[#4B2F87] dark:border-[#A98BEA] dark:bg-transparent dark:text-[#C9B6F5] dark:hover:bg-white/5 dark:hover:text-[#E4D9FF]"
+)
+
+function getInitials(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  const first = Array.from(words[0] ?? "")[0] ?? ""
+  const last = Array.from(words[words.length - 1] ?? "")[0] ?? ""
 
   return `${first}${last}`.toUpperCase() || "?"
 }
@@ -101,46 +105,82 @@ function ThemeToggle() {
   )
 }
 
-function AuthButton({
-  action,
+function LogoutButton({
   onClick,
   className,
 }: {
-  action: "login" | "logout"
   onClick: () => void
   className?: string
 }) {
-  const isLogin = action === "login"
-
   return (
     <Button
       type="button"
-      variant={isLogin ? "default" : "outline"}
+      variant="outline"
       onClick={onClick}
-      className={cn(
-        "h-10 rounded-lg px-4 text-sm font-semibold sm:h-11 sm:px-6",
-        isLogin
-          ? "border-[#4B2F87] bg-[#4B2F87] text-white hover:bg-[#3B1F6B] dark:border-[#A98BEA] dark:bg-[#A98BEA] dark:text-[#1B1526] dark:hover:bg-[#C9B6F5]"
-          : "border-[#4B2F87] bg-white text-[#4B2F87] hover:bg-[#4B2F87]/5 hover:text-[#4B2F87] dark:border-[#A98BEA] dark:bg-transparent dark:text-[#C9B6F5] dark:hover:bg-white/5 dark:hover:text-[#E4D9FF]",
-        className
-      )}
+      className={cn(outlineAuthButtonClassName, className)}
     >
-      {isLogin ? "Login" : "Logout"}
+      Logout
     </Button>
   )
 }
 
+function AuthLink({
+  href,
+  variant,
+  children,
+  className,
+}: {
+  href: string
+  variant: "login" | "signup"
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        buttonVariants({
+          variant: variant === "login" ? "outline" : "default",
+        }),
+        variant === "login"
+          ? outlineAuthButtonClassName
+          : primaryAuthButtonClassName,
+        className
+      )}
+    >
+      {children}
+    </Link>
+  )
+}
+
+function SignedOutActions({
+  className,
+  buttonClassName,
+}: {
+  className?: string
+  buttonClassName?: string
+}) {
+  return (
+    <div className={cn("flex items-center gap-2 sm:gap-3", className)}>
+      <AuthLink href="/signin" variant="login" className={buttonClassName}>
+        Login
+      </AuthLink>
+      <AuthLink href="/signup" variant="signup" className={buttonClassName}>
+        Sign Up
+      </AuthLink>
+    </div>
+  )
+}
+
 export function Navbar() {
-  const [user, setUser] = React.useState<NavbarUser | null>(null)
+  const { data: session, isPending, refetch } = useSession()
   const [menuOpen, setMenuOpen] = React.useState(false)
 
-  function handleLogin() {
-    setUser(DEMO_USER)
-    setMenuOpen(false)
-  }
+  const user = session?.user ?? null
 
-  function handleLogout() {
-    setUser(null)
+  async function handleLogout() {
+    await authClient.signOut()
+    await refetch()
     setMenuOpen(false)
   }
 
@@ -149,37 +189,31 @@ export function Navbar() {
       <div className="mx-auto flex h-16 w-full max-w-[1920px] items-center justify-between gap-4 px-3 sm:h-20 sm:px-6 lg:h-24 lg:px-12 xl:px-20">
         <div className="flex min-w-0 items-center gap-6 lg:gap-10">
           <Logo />
-          <a
+          <Link
             href="/upcoming-events"
             className={cn(navLinkClassName, "hidden md:inline-flex")}
           >
             Upcoming Events
-          </a>
+          </Link>
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3">
           <ThemeToggle />
 
-          {user ? (
-            <Avatar className="size-11 after:border-transparent">
-              <AvatarFallback className="bg-[#3D2A7A] text-sm font-semibold text-white">
-                {getInitials(user)}
-              </AvatarFallback>
-            </Avatar>
-          ) : null}
-
-          {user ? (
-            <AuthButton
-              action="logout"
-              onClick={handleLogout}
-              className="hidden sm:inline-flex"
-            />
+          {isPending ? null : user ? (
+            <>
+              <Avatar className="size-11 after:border-transparent">
+                <AvatarFallback className="bg-[#3D2A7A] text-sm font-semibold text-white">
+                  {getInitials(user.name)}
+                </AvatarFallback>
+              </Avatar>
+              <LogoutButton
+                onClick={handleLogout}
+                className="hidden sm:inline-flex"
+              />
+            </>
           ) : (
-            <AuthButton
-              action="login"
-              onClick={handleLogin}
-              className="inline-flex"
-            />
+            <SignedOutActions className="hidden sm:flex" />
           )}
 
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -221,17 +255,12 @@ export function Navbar() {
               </nav>
 
               <SheetFooter>
-                {user ? (
-                  <AuthButton
-                    action="logout"
-                    onClick={handleLogout}
-                    className="w-full"
-                  />
+                {isPending ? null : user ? (
+                  <LogoutButton onClick={handleLogout} className="w-full" />
                 ) : (
-                  <AuthButton
-                    action="login"
-                    onClick={handleLogin}
-                    className="w-full"
+                  <SignedOutActions
+                    className="flex-col items-stretch gap-2"
+                    buttonClassName="w-full"
                   />
                 )}
               </SheetFooter>

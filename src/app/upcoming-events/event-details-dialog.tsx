@@ -11,9 +11,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { cn } from "@/lib/utils"
 
-import { getEventThumbnailStyle, type UpcomingEvent } from "./event-utils"
+import { EventThumbnail } from "./event-thumbnail"
+import type { UpcomingEvent } from "./event-utils"
 
 export function EventDetailsDialog({
   event,
@@ -32,17 +32,16 @@ export function EventDetailsDialog({
       >
         {event ? (
           <>
-            <div
-              className={cn(
-                "relative -mx-4 -mt-4 h-28 bg-[#D9D3E6] dark:bg-[#2A2038]",
-                event.gradient
-              )}
-              style={getEventThumbnailStyle(event.thumbnail)}
+            <EventThumbnail
+              src={event.thumbnail}
+              alt=""
+              gradient={event.gradient}
+              className="-mx-4 -mt-4 h-28"
             >
               <span className="absolute bottom-3 left-4 text-xs font-medium text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]">
                 {event.typeLabel}
               </span>
-            </div>
+            </EventThumbnail>
 
             <DialogHeader>
               <DialogTitle className="text-lg font-bold text-[#1F1B2D] dark:text-white">

@@ -10,6 +10,14 @@ import {
 const EVENTS_API_URL =
   process.env.UPCOMING_EVENTS_API_URL ?? "http://localhost:5000/upcoming-events"
 
+const EVENTS_API_ORIGIN = (() => {
+  try {
+    return new URL(EVENTS_API_URL).origin
+  } catch {
+    return undefined
+  }
+})()
+
 // Shown when the events API is unreachable (for example, while the Express
 // server is not running locally) so the page still has a useful preview.
 const DEMO_EVENTS: UpcomingEvent[] = [
@@ -148,6 +156,26 @@ function toCount(value: unknown) {
   return 0
 }
 
+/**
+ * Resolves the image field of a database record into an absolute URL. Handles
+ * protocol-relative (`//host/...`) and server-relative (`/uploads/...`) paths,
+ * which otherwise resolve against the Next.js origin and 404.
+ */
+function toThumbnailUrl(value: unknown) {
+  const raw = toText(value)
+  if (!raw) return undefined
+
+  if (raw.startsWith("//")) return `https:${raw}`
+  if (/^(https?:|data:image\/)/i.test(raw)) return raw
+  if (!EVENTS_API_ORIGIN) return undefined
+
+  try {
+    return new URL(raw, `${EVENTS_API_ORIGIN}/`).toString()
+  } catch {
+    return undefined
+  }
+}
+
 function formatEventDate(value: unknown) {
   const raw = toText(value)
   if (!raw) return "Date TBA"
@@ -192,7 +220,15 @@ function mapEvent(value: unknown, index: number): UpcomingEvent {
       event.date ?? event.eventDate ?? event.startDate
     ),
     description: toText(event.description),
-    thumbnail: toText(event.thumbnail) || undefined,
+    thumbnail: toThumbnailUrl(
+      event.thumbnail ??
+        event.thumbnailUrl ??
+        event.image ??
+        event.imageUrl ??
+        event.photo ??
+        event.coverImage ??
+        event.cover
+    ),
     gradient: meta.gradient,
     organizer:
       toPersonName(event.organizer) ||

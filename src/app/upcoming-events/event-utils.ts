@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react"
-
 export type UpcomingEvent = {
   id: string
   title: string
@@ -14,20 +12,6 @@ export type UpcomingEvent = {
   gradient: string
   organizer: string
   joinedCount: number
-}
-
-export function getEventThumbnailStyle(
-  thumbnail?: string
-): CSSProperties | undefined {
-  if (!thumbnail) return undefined
-
-  const safeUrl = thumbnail.replace(/["\\]/g, "\\$&")
-
-  return {
-    backgroundImage: `linear-gradient(to top, rgba(17, 10, 32, 0.65), rgba(17, 10, 32, 0.05)), url("${safeUrl}")`,
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-  }
 }
 
 export const EVENT_TYPE_OPTIONS = [
