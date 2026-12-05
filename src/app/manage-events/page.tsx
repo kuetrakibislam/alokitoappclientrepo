@@ -2,6 +2,7 @@ import { Suspense } from "react"
 import type { Metadata } from "next"
 import { connection } from "next/server"
 
+import { RequireAuth } from "@/components/require-auth"
 import { Skeleton } from "@/components/ui/skeleton"
 
 import { fetchUpcomingEvents } from "../upcoming-events/event-data"
@@ -50,16 +51,18 @@ async function ManageEventsData() {
 
 export default function ManageEventsPage() {
   return (
-    <div className="min-h-full bg-[#F3F1F7] py-8 sm:py-10 lg:py-12 dark:bg-[#120E1B]">
-      <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        <h1 className="text-[32px] font-extrabold tracking-tight text-[#1F1B2D] sm:text-[36px] lg:text-[40px] dark:text-white">
-          Manage events
-        </h1>
+    <RequireAuth>
+      <div className="min-h-full bg-[#F3F1F7] py-8 sm:py-10 lg:py-12 dark:bg-[#120E1B]">
+        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-8">
+          <h1 className="text-[32px] font-extrabold tracking-tight text-[#1F1B2D] sm:text-[36px] lg:text-[40px] dark:text-white">
+            Manage events
+          </h1>
 
-        <Suspense fallback={<ManageEventsSkeleton />}>
-          <ManageEventsData />
-        </Suspense>
+          <Suspense fallback={<ManageEventsSkeleton />}>
+            <ManageEventsData />
+          </Suspense>
+        </div>
       </div>
-    </div>
+    </RequireAuth>
   )
 }

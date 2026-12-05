@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 
+import { RequireAuth } from "@/components/require-auth"
+
 import { CreateEventForm } from "./create-event-form"
 
 export const metadata: Metadata = {
@@ -9,5 +11,9 @@ export const metadata: Metadata = {
 }
 
 export default function AddEventPage() {
-  return <CreateEventForm />
+  return (
+    <RequireAuth>
+      <CreateEventForm />
+    </RequireAuth>
+  )
 }
