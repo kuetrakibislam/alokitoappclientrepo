@@ -2,10 +2,27 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { MenuIcon, MoonIcon, SunIcon } from "lucide-react"
+import { usePathname } from "next/navigation"
+import {
+  CalendarDaysIcon,
+  ChevronDownIcon,
+  MenuIcon,
+  MoonIcon,
+  PlusIcon,
+  SunIcon,
+} from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Button, buttonVariants } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import {
   Sheet,
   SheetContent,
@@ -20,6 +37,11 @@ import { cn } from "@/lib/utils"
 
 const navLinkClassName =
   "rounded-md text-[15px] font-medium text-[#24243A] transition-colors hover:text-[#3B1F6B] dark:text-[#D8D2E6] dark:hover:text-white"
+
+const manageEventsLinks = [
+  { href: "/manage-events", label: "Manage events", icon: CalendarDaysIcon },
+  { href: "/create-event", label: "Create event", icon: PlusIcon },
+] as const
 
 const authButtonClassName =
   "h-10 rounded-lg px-4 text-sm font-semibold sm:h-11 sm:px-6"
@@ -172,6 +194,88 @@ function SignedOutActions({
   )
 }
 
+function ManageEventsMenu({
+  userName,
+  className,
+}: {
+  userName: string
+  className?: string
+}) {
+  const pathname = usePathname()
+  const isActive = manageEventsLinks.some((link) =>
+    pathname?.startsWith(link.href)
+  )
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn(
+          navLinkClassName,
+          "inline-flex items-center gap-1 py-2 outline-none focus-visible:ring-2 focus-visible:ring-[#6D4BB8]/40 data-popup-open:text-[#3B1F6B] data-popup-open:[&>svg]:rotate-180 dark:data-popup-open:text-white",
+          isActive && "text-[#3B1F6B] underline decoration-2 underline-offset-8 dark:text-white",
+          className
+        )}
+      >
+        Manage Events
+        <ChevronDownIcon
+          aria-hidden="true"
+          className="size-4 transition-transform duration-200"
+        />
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent align="start" className="w-60">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="truncate text-xs text-[#6B6480] dark:text-[#A79FBF]">
+            Signed in as {userName}
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator className="bg-[#EEE9F5] dark:bg-[#332844]" />
+          {manageEventsLinks.map(({ href, label, icon: Icon }) => (
+            <DropdownMenuItem
+              key={href}
+              render={<Link href={href} />}
+              className="gap-2 px-2 py-2 text-sm font-medium text-[#24243A] focus:bg-[#F5F1FA] focus:text-[#3B1F6B] dark:text-[#D8D2E6] dark:focus:bg-[#2A2038] dark:focus:text-white"
+            >
+              <Icon
+                aria-hidden="true"
+                className="size-4 text-[#6D4BB8] dark:text-[#A98BEA]"
+              />
+              {label}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
+
+function MobileManageEventsLinks({
+  onNavigate,
+}: {
+  onNavigate: () => void
+}) {
+  return (
+    <>
+      {manageEventsLinks.map(({ href, label, icon: Icon }) => (
+        <Link
+          key={href}
+          href={href}
+          onClick={onNavigate}
+          className={cn(
+            navLinkClassName,
+            "flex items-center gap-2 px-3 py-2.5 hover:bg-[#F5F1FA] dark:hover:bg-[#2A2038]"
+          )}
+        >
+          <Icon
+            aria-hidden="true"
+            className="size-4 text-[#6D4BB8] dark:text-[#A98BEA]"
+          />
+          {label}
+        </Link>
+      ))}
+    </>
+  )
+}
+
 export function Navbar() {
   const { data: session, isPending, refetch } = useSession()
   const [menuOpen, setMenuOpen] = React.useState(false)
@@ -195,6 +299,12 @@ export function Navbar() {
           >
             Upcoming Events
           </Link>
+          {isPending ? null : user ? (
+            <ManageEventsMenu
+              userName={user.name}
+              className="hidden md:inline-flex"
+            />
+          ) : null}
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3">
@@ -243,15 +353,21 @@ export function Navbar() {
               </SheetHeader>
 
               <nav className="flex flex-col gap-1 px-2">
-                <a
-                  href="#upcoming-events"
+                <Link
+                  href="/upcoming-events"
+                  onClick={() => setMenuOpen(false)}
                   className={cn(
                     navLinkClassName,
                     "px-3 py-2.5 hover:bg-[#F5F1FA] dark:hover:bg-[#2A2038]"
                   )}
                 >
                   Upcoming Events
-                </a>
+                </Link>
+                {isPending ? null : user ? (
+                  <MobileManageEventsLinks
+                    onNavigate={() => setMenuOpen(false)}
+                  />
+                ) : null}
               </nav>
 
               <SheetFooter>
