@@ -4,11 +4,14 @@ import { EventCardsSkeleton } from "@/app/upcoming-events/event-skeleton"
 import { Gallery } from "@/components/gallery"
 import { Hero } from "@/components/hero"
 import { UpcomingEventsSection } from "@/components/upcoming-events-section"
+import { WhyAlokito } from "@/components/why-alokito"
 
 export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-[#E9E5F3] pt-2 dark:bg-[#120E1B]">
       <Hero />
+
+      <WhyAlokito />
 
       <section
         id="upcoming-events"
