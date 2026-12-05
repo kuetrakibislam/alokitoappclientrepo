@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
+  CalendarCheckIcon,
   CalendarDaysIcon,
   ChevronDownIcon,
   MenuIcon,
@@ -295,15 +296,23 @@ export function Navbar() {
           <Logo />
           <Link
             href="/upcoming-events"
-            className={cn(navLinkClassName, "hidden md:inline-flex")}
+            className={cn(navLinkClassName, "hidden lg:inline-flex")}
           >
             Upcoming Events
           </Link>
           {isPending ? null : user ? (
-            <ManageEventsMenu
-              userName={user.name}
-              className="hidden md:inline-flex"
-            />
+            <>
+              <Link
+                href="/joined-events"
+                className={cn(navLinkClassName, "hidden lg:inline-flex")}
+              >
+                Joined Events
+              </Link>
+              <ManageEventsMenu
+                userName={user.name}
+                className="hidden lg:inline-flex"
+              />
+            </>
           ) : null}
         </div>
 
@@ -332,7 +341,7 @@ export function Navbar() {
               aria-label="Open navigation menu"
               className={cn(
                 buttonVariants({ variant: "outline", size: "icon-lg" }),
-                "size-11 rounded-full border-[#E6E1EF] bg-white text-[#3B2A6B] hover:bg-[#F5F1FA] md:hidden dark:border-[#3B2F4D] dark:bg-[#241B33] dark:text-[#E9E2F7] dark:hover:bg-[#2E2340]"
+                "size-11 rounded-full border-[#E6E1EF] bg-white text-[#3B2A6B] hover:bg-[#F5F1FA] lg:hidden dark:border-[#3B2F4D] dark:bg-[#241B33] dark:text-[#E9E2F7] dark:hover:bg-[#2E2340]"
               )}
             >
               <MenuIcon className="size-5" />
@@ -364,9 +373,25 @@ export function Navbar() {
                   Upcoming Events
                 </Link>
                 {isPending ? null : user ? (
-                  <MobileManageEventsLinks
-                    onNavigate={() => setMenuOpen(false)}
-                  />
+                  <>
+                    <Link
+                      href="/joined-events"
+                      onClick={() => setMenuOpen(false)}
+                      className={cn(
+                        navLinkClassName,
+                        "flex items-center gap-2 px-3 py-2.5 hover:bg-[#F5F1FA] dark:hover:bg-[#2A2038]"
+                      )}
+                    >
+                      <CalendarCheckIcon
+                        aria-hidden="true"
+                        className="size-4 text-[#6D4BB8] dark:text-[#A98BEA]"
+                      />
+                      Joined Events
+                    </Link>
+                    <MobileManageEventsLinks
+                      onNavigate={() => setMenuOpen(false)}
+                    />
+                  </>
                 ) : null}
               </nav>
 

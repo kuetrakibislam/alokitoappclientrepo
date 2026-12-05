@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react"
 import type { Metadata } from "next"
+import { headers } from "next/headers"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { connection } from "next/server"
@@ -13,14 +14,16 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { auth } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
-import { fetchUpcomingEvent } from "../event-data"
+import { fetchUpcomingEvent, isEventJoined } from "../event-data"
 import { EventThumbnail } from "../event-thumbnail"
 import { type UpcomingEvent } from "../event-utils"
+import { JoinEventButton } from "./join-event-button"
 
 const backToHomeClassName = cn(
   buttonVariants({ variant: "outline" }),
@@ -59,7 +62,15 @@ function DetailRow({
   )
 }
 
-function EventDetailsContent({ event }: { event: UpcomingEvent }) {
+function EventDetailsContent({
+  event,
+  isJoined,
+  isSignedIn,
+}: {
+  event: UpcomingEvent
+  isJoined: boolean
+  isSignedIn: boolean
+}) {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-10">
       <article className="min-w-0">
@@ -135,16 +146,11 @@ function EventDetailsContent({ event }: { event: UpcomingEvent }) {
               </DetailRow>
             </dl>
 
-            <Button
-              type="button"
-              className="mt-6 h-12 w-full rounded-lg border-[#3B2A87] bg-[#3B2A87] text-base font-semibold text-white hover:bg-[#31216F] focus-visible:border-[#6D4BB8] focus-visible:ring-[#6D4BB8]/30 dark:border-[#A98BEA] dark:bg-[#A98BEA] dark:text-[#1B1526] dark:hover:bg-[#C9B6F5]"
-            >
-              Join event
-            </Button>
-
-            <p className="mt-3 text-sm leading-6 text-[#6B6478] dark:text-[#A79FBA]">
-              Log in to join. Details are public.
-            </p>
+            <JoinEventButton
+              eventId={event.id}
+              initialJoined={isJoined}
+              isSignedIn={isSignedIn}
+            />
           </div>
         </Card>
       </aside>
@@ -193,11 +199,25 @@ async function EventDetails({
   await connection()
 
   const { id } = await params
-  const event = await fetchUpcomingEvent(id)
+  const requestHeaders = await headers()
+  const [event, session] = await Promise.all([
+    fetchUpcomingEvent(id),
+    auth.api.getSession({ headers: requestHeaders }),
+  ])
 
   if (!event) notFound()
 
-  return <EventDetailsContent event={event} />
+  const user = session?.user ?? null
+  // Start the button in the right state when the user reloads the page.
+  const isJoined = user ? await isEventJoined(user.id, event.id) : false
+
+  return (
+    <EventDetailsContent
+      event={event}
+      isJoined={isJoined}
+      isSignedIn={Boolean(user)}
+    />
+  )
 }
 
 const EventDetailsPage = ({

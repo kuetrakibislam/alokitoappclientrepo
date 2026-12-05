@@ -7,8 +7,12 @@ import {
   type UpcomingEvent,
 } from "./event-utils"
 
-const EVENTS_API_URL =
-  `${process.env.SERVER_API_URL ?? "http://localhost:5000"}/upcoming-events`
+const SERVER_API_URL = (process.env.SERVER_API_URL ?? "http://localhost:5000")
+  .trim()
+  .replace(/\/+$/, "")
+
+const EVENTS_API_URL = `${SERVER_API_URL}/upcoming-events`
+const JOINED_EVENTS_API_URL = `${SERVER_API_URL}/joined-events`
 
 const EVENTS_API_ORIGIN = (() => {
   try {
@@ -202,7 +206,7 @@ function formatEventDateValue(value: unknown) {
   return Number.isNaN(parsed.getTime()) ? "" : format(parsed, "yyyy-MM-dd")
 }
 
-function mapEvent(value: unknown, index: number): UpcomingEvent {
+export function mapEvent(value: unknown, index: number): UpcomingEvent {
   const event = toRecord(value)
   const type = normalizeEventType(event.type)
   const meta = getEventTypeMeta(type)
@@ -295,3 +299,65 @@ export const fetchUpcomingEvent = cache(
     return DEMO_EVENTS.find((event) => event.id === normalizedId) ?? null
   }
 )
+
+/**
+ * Loads the events joined by one user from the Express API, soonest first.
+ * Callers must pass the user id from the authenticated server session — never
+ * a value supplied directly by the browser.
+ */
+export async function fetchJoinedEventsForUser(
+  userId: string
+): Promise<UpcomingEvent[]> {
+  if (!userId) return []
+
+  try {
+    const response = await fetch(
+      `${JOINED_EVENTS_API_URL}?userId=${encodeURIComponent(userId)}`,
+      { cache: "no-store" }
+    )
+
+    if (!response.ok) {
+      throw new Error(`Joined events API responded with ${response.status}`)
+    }
+
+    const payload: unknown = await response.json()
+    const records = Array.isArray(payload)
+      ? payload
+      : Array.isArray(toRecord(payload).events)
+        ? (toRecord(payload).events as unknown[])
+        : []
+
+    return records
+      .map(mapEvent)
+      .sort((first, second) =>
+        (first.date || "9999-12-31").localeCompare(second.date || "9999-12-31")
+      )
+  } catch (error) {
+    console.error("Could not load joined events:", error)
+    return []
+  }
+}
+
+/**
+ * Checks whether the given user already joined an event. Used by the event
+ * details page so the "Join event" button can render in the correct state.
+ */
+export async function isEventJoined(userId: string, eventId: string) {
+  if (!userId || !eventId) return false
+
+  try {
+    const params = new URLSearchParams({ userId, eventId })
+    const response = await fetch(`${JOINED_EVENTS_API_URL}/status?${params}`, {
+      cache: "no-store",
+    })
+
+    if (!response.ok) return false
+
+    const payload: unknown = await response.json()
+
+    return Boolean(toRecord(payload).joined)
+  } catch (error) {
+    console.error(`Could not check join status for event ${eventId}:`, error)
+    return false
+  }
+}

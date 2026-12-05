@@ -4,9 +4,14 @@ import { auth } from "@/lib/auth"
 
 /**
  * Routes that require an authenticated user. Keep this in sync with the
- * conditional "Manage Events" menu in `src/components/navbar.tsx`.
+ * signed-in navigation in `src/components/navbar.tsx`: "Joined Events" and the
+ * "Manage Events" menu (which links to manage/create).
  */
-const protectedPrefixes = ["/manage-events", "/create-event"] as const
+const protectedPrefixes = [
+  "/joined-events",
+  "/manage-events",
+  "/create-event",
+] as const
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -33,6 +38,8 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/joined-events",
+    "/joined-events/:path*",
     "/manage-events",
     "/manage-events/:path*",
     "/create-event",
